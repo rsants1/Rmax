@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RMAX — Filmes, Séries e Animes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            rmax: {
+              bg: '#050811',
+              navy: '#0b1528',
+              navyLight: '#132340',
+              electric: '#00a8ff',
+              electricGlow: '#38bdf8',
+              electricDark: '#0284c7',
+            }
+          },
+          boxShadow: {
+            electric: '0 0 24px rgba(0, 168, 255, 0.35)',
+            card: '0 14px 30px -10px rgba(0, 0, 0, 0.75)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #050811;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Barra de rolagem discreta combinando com o tema */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #132340;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00a8ff;
+    }
+
+    /* Ocultar barra horizontal nos trilhos mantendo rolagem por toque/setas */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Destaque visual de foco compatível com navegação por teclado e controle remoto */
+    .remote-focusable:focus-visible {
+      outline: 3px solid #00a8ff;
+      outline-offset: 3px;
+      transform: scale(1.03);
+      transition: transform 0.2s ease, outline-color 0.2s ease;
+    }
+
+    .title-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .title-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 18px 36px -8px rgba(0, 168, 255, 0.28);
+      border-color: rgba(0, 168, 255, 0.65);
+    }
+
+    .fade-in {
+      animation: fadeInAnim 0.28s ease forwards;
+    }
+
+    @keyframes fadeInAnim {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-rmax-bg via-rmax-navy/35 to-rmax-bg text-slate-100 selection:bg-rmax-electric selection:text-slate-950">
+
+  <!-- Barra de Notificações / Feedback Visual (substitui alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Cabeçalho da Tela Inicial: Logo RMAX à esquerda e apenas ícone de lupa à direita -->
+  <header id="home-header" class="sticky top-0 z-40 w-full backdrop-blur-md bg-rmax-bg/85 border-b border-rmax-navyLight/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Marca RMAX com emblema geométrico inspirado na foto -->
+      <a
+        href="#hero-section"
+        onclick="returnToHomeAndReset(event)"
+        class="remote-focusable flex items-center gap-3 rounded-xl px-2 py-1 group"
+        aria-label="RMAX - Início"
+      >
+        <svg class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 drop-shadow-[0_0_12px_rgba(0,168,255,0.45)]" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="rmaxLogoGrad" x1="12" y1="12" x2="108" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00e5ff" />
+              <stop offset="52%" stop-color="#00a8ff" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+          </defs>
+          <!-- Traço superior estilizado -->
+          <path
+            d="M18 22H52C62.5 22 69 27.5 69 36.5C69 44.5 63.5 49.5 55 51L74 78H57.5L40.5 53H32V78H18V22ZM32 33.5V42.5H49C53.2 42.5 55.5 40.5 55.5 38C55.5 35.5 53.2 33.5 49 33.5H32Z"
+            fill="url(#rmaxLogoGrad)"
+          />
+          <!-- Traço inferior esquerdo e monograma RM entrelaçado -->
+          <path
+            d="M18 52H30V65.5H42.5V78H18V52Z"
+            fill="url(#rmaxLogoGrad)"
+          />
+          <path
+            d="M52 22H65L78 44L91 22H104V78H90.5V43.5L78 63.5L65.5 43.5V78H52V22Z"
+            fill="url(#rmaxLogoGrad)"
+          />
+        </svg>
+        <div class="flex flex-col leading-none">
+          <span class="text-xl sm:text-2xl font-extrabold tracking-wider text-white">
+            R<span class="text-rmax-electric">MAX</span>
+          </span>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-sky-300/75 hidden sm:block">Streaming</span>
+        </div>
+      </a>
+
+      <!-- Somente o botão/ícone de lupa na barra superior da tela inicial -->
+      <button
+        id="open-search-btn"
+        type="button"
+        onclick="openSearchView()"
+        aria-label="Abrir tela de pesquisa"
+        class="remote-focusable w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rmax-navy/90 hover:bg-rmax-navyLight border border-rmax-navyLight hover:border-rmax-electric text-sky-300 hover:text-white flex items-center justify-center shadow-electric/30 transition cursor-pointer"
+      >
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- TELA 1: TELA INICIAL -->
+  <div id="home-view">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-12">
+
+      <!-- Banner Hero de Destaque -->
+      <section id="hero-section" aria-label="Destaque principal" class="relative rounded-3xl overflow-hidden bg-rmax-navy border border-rmax-navyLight shadow-card">
+        <div class="relative min-h-[420px] sm:min-h-[480px] lg:min-h-[520px] flex items-end">
+          <img
+            id="hero-image"
+            src=""
+            alt="Capa de destaque"
+            onerror="this.src='https://placehold.co/1280x600/0b1528/00a8ff?text=RMAX+DESTAQUE'"
+            class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-rmax-bg via-rmax-navy/80 to-rmax-bg/30"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-rmax-bg/95 via-rmax-navy/70 to-transparent"></div>
+
+          <div class="relative z-10 w-full p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="max-w-2xl space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rmax-electric text-slate-950 shadow-electric">
+                  Destaque RMAX
+                </span>
+                <span id="hero-type-badge" class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rmax-navyLight/90 text-sky-300 border border-sky-500/30">
+                  FILME
+                </span>
+                <span id="hero-year-rating" class="text-xs sm:text-sm font-medium text-slate-300">
+                  2026 • ★ 9.4
+                </span>
+              </div>
+
+              <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+                Carregando título...
+              </h1>
+
+              <p id="hero-synopsis" class="text-sm sm:text-base text-slate-300 leading-relaxed line-clamp-3">
+                Carregando sinopse...
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  id="hero-play-btn"
+                  type="button"
+                  class="remote-focusable inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-rmax-electric hover:bg-rmax-electricGlow text-slate-950 font-bold text-sm sm:text-base shadow-electric transition cursor-pointer"
+                >
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <span>Assistir Agora</span>
+                </button>
+
+                <button
+                  id="hero-details-btn"
+                  type="button"
+                  class="remote-focusable inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-rmax-navyLight/90 hover:bg-rmax-navy border border-sky-400/30 text-white font-semibold text-sm sm:text-base transition cursor-pointer"
+                >
+                  <svg class="w-5 h-5 text-rmax-electric" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Detalhes</span>
+                </button>
+
+                <button
+                  id="hero-fav-btn"
+                  type="button"
+                  class="remote-focusable inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-rmax-bg/70 hover:bg-rmax-navyLight border border-slate-700 text-slate-200 font-semibold text-sm transition cursor-pointer"
+                >
+                  <span id="hero-fav-icon">+</span>
+                  <span id="hero-fav-text">Minha Lista</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Seletor Rápido de Destaques -->
+            <div class="flex lg:flex-col gap-2.5 overflow-x-auto no-scrollbar pt-2 lg:pt-0 shrink-0" aria-label="Trocar título em destaque">
+              <div id="hero-thumbnails" class="flex lg:flex-col gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção: Minha Lista de Favoritos -->
+      <section id="favorites-section" aria-label="Minha lista de favoritos" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <span class="w-2 h-6 rounded-full bg-rmax-electric inline-block"></span>
+            Minha Lista
+          </h2>
+          <span id="favorites-badge-count" class="text-xs sm:text-sm font-medium text-sky-300">0 títulos salvos</span>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+
+        <div id="favorites-empty" class="rounded-2xl border border-dashed border-rmax-navyLight bg-rmax-navy/35 p-6 sm:p-8 text-center space-y-2">
+          <p class="text-sm sm:text-base font-semibold text-slate-200">Sua lista ainda está vazia.</p>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+            Adicione filmes, séries ou animes clicando em <strong class="text-rmax-electric">+</strong> em qualquer cartão ou dentro da página de detalhes.
+          </p>
+        </div>
+      </section>
+
+      <!-- Seção 1: Lançamentos -->
+      <section id="section-lancamentos" aria-label="Lançamentos" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <span class="w-2 h-6 rounded-full bg-rmax-electric inline-block"></span>
+            Lançamentos
+          </h2>
+          <button type="button" onclick="openSearchView('')" class="remote-focusable text-xs sm:text-sm font-semibold text-rmax-electric hover:text-rmax-electricGlow px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
+            Ver tudo →
+          </button>
+        </div>
+        <div id="grid-lancamentos" class="flex lg:grid lg:grid-cols-4 gap-4 overflow-x-auto lg:overflow-visible no-scrollbar pb-2"></div>
+      </section>
+
+      <!-- Seção 2: Em alta agora -->
+      <section id="section-em-alta" aria-label="Em alta agora" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-2 h-6 rounded-full bg-rmax-electric inline-block"></span>
+              Em alta agora
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Tendências selecionadas • Estrutura pronta para sincronização automática com API de catálogo.</p>
+          </div>
+          <button type="button" onclick="openSearchView('')" class="remote-focusable text-xs sm:text-sm font-semibold text-rmax-electric hover:text-rmax-electricGlow px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
+            Explorar →
+          </button>
+        </div>
+        <div id="grid-em-alta" class="flex lg:grid lg:grid-cols-4 gap-4 overflow-x-auto lg:overflow-visible no-scrollbar pb-2"></div>
+      </section>
+
+      <!-- Seção 3: Filmes populares -->
+      <section id="section-filmes-populares" aria-label="Filmes populares" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <span class="w-2 h-6 rounded-full bg-rmax-electric inline-block"></span>
+            Filmes populares
+          </h2>
+          <button type="button" onclick="openSearchView('', 'filme')" class="remote-focusable text-xs sm:text-sm font-semibold text-rmax-electric hover:text-rmax-electricGlow px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
+            Ver filmes →
+          </button>
+        </div>
+        <div id="grid-filmes-populares" class="flex lg:grid lg:grid-cols-4 gap-4 overflow-x-auto lg:overflow-visible no-scrollbar pb-2"></div>
+      </section>
+
+      <!-- Seção 3: Séries populares -->
+      <section id="section-series-populares" aria-label="Séries populares" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <span class="w-2 h-6 rounded-full bg-rmax-electric inline-block"></span>
+            Séries populares
+          </h2>
+          <button type="button" onclick="openSearchView('', 'serie')" class="remote-focusable text-xs sm:text-sm font-semibold text-rmax-electric hover:text-rmax-electricGlow px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
+            Ver séries →
+          </button>
+        </div>
+        <div id="grid-series-populares" class="flex lg:grid lg:grid-cols-4 gap-4 overflow-x-auto lg:overflow-visible no-scrollbar pb-2"></div>
+      </section>
+
+      <!-- Seção 4: Animes populares -->
+      <section id="section-animes-populares" aria-label="Animes populares" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <span class="w-2 h-6 rounded-full bg-rmax-electric inline-block"></span>
+            Animes populares
+          </h2>
+          <button type="button" onclick="openSearchView('', 'anime')" class="remote-focusable text-xs sm:text-sm font-semibold text-rmax-electric hover:text-rmax-electricGlow px-2.5 py-1 rounded-lg cursor-pointer shrink-0">
+            Ver animes →
+          </button>
+        </div>
+        <div id="grid-animes-populares" class="flex lg:grid lg:grid-cols-4 gap-4 overflow-x-auto lg:overflow-visible no-scrollbar pb-2"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TELA 2: TELA DEDICADA DE PESQUISA -->
+  <section id="search-view" aria-label="Tela de pesquisa" class="hidden min-h-screen bg-rmax-bg fade-in">
+    <div class="sticky top-0 z-40 backdrop-blur-md bg-rmax-bg/90 border-b border-rmax-navyLight">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center gap-3">
+        <!-- Botão para voltar à tela inicial -->
+        <button
+          id="back-to-home-btn"
+          type="button"
+          onclick="closeSearchView()"
+          class="remote-focusable shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-rmax-navy hover:bg-rmax-navyLight border border-rmax-navyLight hover:border-rmax-electric text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Início</span>
+        </button>
+
+        <!-- Campo de pesquisa -->
+        <div class="relative flex-1">
+          <input
+            id="dedicated-search-input"
+            type="search"
+            placeholder="Pesquisar filmes, séries, animes ou gêneros..."
+            aria-label="Pesquisar filmes, séries, animes ou gêneros"
+            oninput="handleDedicatedSearchInput(this.value)"
+            class="remote-focusable w-full bg-rmax-navy text-sm sm:text-base text-white placeholder-slate-400 rounded-2xl pl-11 pr-10 py-3 border border-rmax-navyLight focus:border-rmax-electric focus:outline-none transition"
+          />
+          <svg class="w-5 h-5 text-rmax-electric absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <button
+            id="dedicated-clear-btn"
+            type="button"
+            onclick="clearDedicatedSearch()"
+            aria-label="Limpar texto da pesquisa"
+            class="hidden remote-focusable absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white px-2 py-1 rounded-lg text-sm cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+      <!-- Filtros para filmes, séries e animes -->
+      <div class="space-y-3">
+        <p class="text-xs uppercase tracking-wider font-bold text-sky-300/80">Filtrar por categoria</p>
+        <div id="search-type-filters" class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-search-type="todos"
+            onclick="setSearchTypeFilter('todos')"
+            class="search-type-btn remote-focusable px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rmax-electric text-slate-950 border border-rmax-electric shadow-electric transition cursor-pointer"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            data-search-type="filme"
+            onclick="setSearchTypeFilter('filme')"
+            class="search-type-btn remote-focusable px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rmax-navy text-slate-300 border border-rmax-navyLight hover:border-rmax-electric/50 hover:text-white transition cursor-pointer"
+          >
+            Filmes
+          </button>
+          <button
+            type="button"
+            data-search-type="serie"
+            onclick="setSearchTypeFilter('serie')"
+            class="search-type-btn remote-focusable px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rmax-navy text-slate-300 border border-rmax-navyLight hover:border-rmax-electric/50 hover:text-white transition cursor-pointer"
+          >
+            Séries
+          </button>
+          <button
+            type="button"
+            data-search-type="anime"
+            onclick="setSearchTypeFilter('anime')"
+            class="search-type-btn remote-focusable px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rmax-navy text-slate-300 border border-rmax-navyLight hover:border-rmax-electric/50 hover:text-white transition cursor-pointer"
+          >
+            Animes
+          </button>
+        </div>
+      </div>
+
+      <!-- Sugestões de pesquisas populares -->
+      <div class="space-y-3">
+        <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-5 rounded-full bg-rmax-electric inline-block"></span>
+          Sugestões de pesquisas populares
+        </h2>
+        <div id="popular-search-suggestions" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Resultados da pesquisa (capas e nomes) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="search-results-heading" class="text-lg sm:text-2xl font-bold text-white">Títulos em destaque</h2>
+          <span id="search-results-count" class="text-xs sm:text-sm text-sky-300"></span>
+        </div>
+
+        <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+
+        <div id="search-empty-state" class="hidden rounded-2xl border border-dashed border-rmax-navyLight bg-rmax-navy/40 p-10 text-center space-y-3">
+          <p class="text-base sm:text-lg font-semibold text-white">Nenhum título encontrado para essa pesquisa.</p>
+          <p class="text-xs sm:text-sm text-slate-400">Experimente outra palavra-chave ou toque em uma sugestão popular acima.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé Informativo -->
+  <footer id="rmax-footer" class="border-t border-rmax-navyLight bg-rmax-navy/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+      <div>
+        <span class="font-extrabold text-white tracking-wider">R<span class="text-rmax-electric">MAX</span></span>
+        <span class="mx-2">•</span>
+        <span>Catálogo ilustrativo demonstrativo e vídeos abertos/licenciados de exemplo.</span>
+      </div>
+      <div class="text-sky-300/80">
+        Compatível com Mobile, Desktop, Smart TVs e Controles Remotos.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal de Detalhes do Título -->
+  <div
+    id="details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto"
+  >
+    <div class="relative w-full max-w-3xl rounded-3xl bg-rmax-navy border border-sky-500/30 shadow-card overflow-hidden fade-in my-auto">
+      <button
+        id="close-details-btn"
+        type="button"
+        onclick="closeDetailsModal()"
+        aria-label="Fechar detalhes"
+        class="remote-focusable absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-rmax-bg/85 hover:bg-rmax-electric hover:text-slate-950 text-white flex items-center justify-center border border-white/15 transition cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div class="relative h-56 sm:h-72 w-full">
+        <img
+          id="modal-banner"
+          src=""
+          alt=""
+          onerror="this.src='https://placehold.co/900x400/0b1528/00a8ff?text=RMAX'"
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-rmax-navy via-rmax-navy/40 to-transparent"></div>
+      </div>
+
+      <div class="p-6 sm:p-8 -mt-12 relative z-10 space-y-5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="modal-type" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rmax-electric text-slate-950"></span>
+          <span id="modal-genre" class="px-3 py-1 rounded-full text-xs font-semibold bg-rmax-navyLight text-sky-300 border border-sky-500/25"></span>
+          <span id="modal-meta" class="text-xs sm:text-sm text-slate-300 font-medium"></span>
+        </div>
+
+        <h2 id="modal-title" class="text-2xl sm:text-4xl font-extrabold text-white"></h2>
+
+        <p id="modal-synopsis" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs sm:text-sm bg-rmax-bg/60 p-4 rounded-2xl border border-rmax-navyLight">
+          <div>
+            <span class="text-slate-400">Duração / Formato:</span>
+            <span id="modal-duration" class="text-white font-semibold ml-1.5"></span>
+          </div>
+          <div>
+            <span class="text-slate-400">Classificação:</span>
+            <span id="modal-rating-badge" class="text-rmax-electric font-semibold ml-1.5"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            id="modal-play-btn"
+            type="button"
+            class="remote-focusable inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-rmax-electric hover:bg-rmax-electricGlow text-slate-950 font-bold text-sm sm:text-base shadow-electric transition cursor-pointer"
+          >
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span>Reproduzir Vídeo</span>
+          </button>
+
+          <button
+            id="modal-fav-btn"
+            type="button"
+            class="remote-focusable inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-rmax-navyLight hover:bg-rmax-bg border border-sky-400/30 text-white font-semibold text-sm sm:text-base transition cursor-pointer"
+          >
+            <span id="modal-fav-label">Adicionar à Minha Lista</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Reprodução de Vídeo Autorizado / Demonstrativo -->
+  <div
+    id="player-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="player-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md"
+  >
+    <div class="w-full max-w-5xl rounded-3xl bg-rmax-bg border border-rmax-electric/40 shadow-electric overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-4 sm:px-6 py-4 bg-rmax-navy border-b border-rmax-navyLight">
+        <div class="min-w-0 pr-4">
+          <p class="text-[11px] uppercase tracking-wider text-rmax-electric font-bold">Player RMAX • Conteúdo Demonstrativo</p>
+          <h2 id="player-title" class="text-base sm:text-xl font-bold text-white truncate"></h2>
+        </div>
+        <button
+          id="close-player-btn"
+          type="button"
+          onclick="closePlayerModal()"
+          aria-label="Fechar reprodutor"
+          class="remote-focusable shrink-0 px-3.5 py-2 rounded-xl bg-rmax-navyLight hover:bg-rmax-electric hover:text-slate-950 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          Fechar ✕
+        </button>
+      </div>
+
+      <div class="relative bg-black aspect-video w-full flex items-center justify-center">
+        <video
+          id="rmax-video-element"
+          controls
+          playsinline
+          preload="metadata"
+          class="w-full h-full object-contain bg-black"
+        >
+          Seu navegador não suporta a reprodução de vídeo HTML5.
+        </video>
+      </div>
+
+      <div class="px-4 sm:px-6 py-3.5 bg-rmax-navy/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <span id="player-caption">Vídeo demonstrativo aberto/autorizado para testes da interface RMAX.</span>
+        <span class="text-sky-400">Dica: Use a tecla Esc para fechar.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * RMAX - Catálogo ilustrativo demonstrativo com títulos conhecidos e originais de exemplo,
+     * capas geradas dinamicamente (sem links externos quebrados) e vídeos abertos/licenciados.
+     */
+    const RMAX_CATALOG = [
+      {
+        id: 'duna-parte-dois',
+        title: 'Duna: Parte Dois',
+        type: 'filme',
+        genre: 'Ficção Científica',
+        year: 2024,
+        rating: '9.4',
+        ageRating: '14+',
+        duration: '2h 46m',
+        featured: true,
+        trendingScore: 99,
+        releaseOrder: 7,
+        synopsis: 'Paul Atreides une-se a Chani e aos Fremen em uma jornada épica de vingança e destino nas areias de Arrakis.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
+      },
+      {
+        id: 'interestelar-odisseia',
+        title: 'Interestelar: Rota Alfa',
+        type: 'filme',
+        genre: 'Ficção Científica',
+        year: 2025,
+        rating: '9.3',
+        ageRating: '12+',
+        duration: '2h 49m',
+        featured: true,
+        trendingScore: 96,
+        releaseOrder: 8,
+        synopsis: 'Exploradores atravessam um portal cósmico em busca de novos mundos habitáveis para garantir o futuro da humanidade.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+      },
+      {
+        id: 'batman-sombras-gotham',
+        title: 'Batman: Sombras de Gotham',
+        type: 'filme',
+        genre: 'Ação',
+        year: 2025,
+        rating: '9.1',
+        ageRating: '14+',
+        duration: '2h 28m',
+        featured: false,
+        trendingScore: 92,
+        releaseOrder: 9,
+        synopsis: 'Em uma noite chuvosa sobre a cidade, um enigma ameaça revelar segredos profundos da elite de Gotham.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'
+      },
+      {
+        id: 'aranhaverso-horizonte',
+        title: 'Aranhaverso: Novo Pulso',
+        type: 'filme',
+        genre: 'Aventura',
+        year: 2026,
+        rating: '9.5',
+        ageRating: '10+',
+        duration: '2h 18m',
+        featured: true,
+        trendingScore: 100,
+        releaseOrder: 12,
+        synopsis: 'Uma anomalia multiversal conecta heróis de diferentes dimensões em uma corrida contra o colapso do tempo.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
+      },
+      {
+        id: 'stranger-things-retorno',
+        title: 'Stranger Things: Horizonte B',
+        type: 'serie',
+        genre: 'Ficção Científica',
+        year: 2026,
+        rating: '9.3',
+        ageRating: '14+',
+        duration: 'Temporada Final • 8 Eps',
+        featured: true,
+        trendingScore: 98,
+        releaseOrder: 11,
+        synopsis: 'Os moradores de Hawkins enfrentam uma convergência sobrenatural decisiva enquanto tentam selar a fenda de vez.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4'
+      },
+      {
+        id: 'the-last-of-us-capitulo',
+        title: 'The Last of Us: Fronteira',
+        type: 'serie',
+        genre: 'Suspense',
+        year: 2025,
+        rating: '9.4',
+        ageRating: '16+',
+        duration: '2 Temporadas • 16 Eps',
+        featured: false,
+        trendingScore: 95,
+        releaseOrder: 6,
+        synopsis: 'Em um mundo transformado pela natureza, dois sobreviventes seguem por territórios hostis em busca de segurança e esperança.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4'
+      },
+      {
+        id: 'severance-turno-noturno',
+        title: 'Ruptura: Turno Zero',
+        type: 'serie',
+        genre: 'Suspense',
+        year: 2025,
+        rating: '9.2',
+        ageRating: '16+',
+        duration: '2 Temporadas • 19 Eps',
+        featured: false,
+        trendingScore: 89,
+        releaseOrder: 5,
+        synopsis: 'Funcionários com memórias divididas entre trabalho e vida pessoal começam a descobrir o que realmente acontece no subsolo.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4'
+      },
+      {
+        id: 'the-witcher-conclave',
+        title: 'The Witcher: Conclave',
+        type: 'serie',
+        genre: 'Aventura',
+        year: 2024,
+        rating: '8.7',
+        ageRating: '16+',
+        duration: '3 Temporadas • 24 Eps',
+        featured: false,
+        trendingScore: 84,
+        releaseOrder: 2,
+        synopsis: 'Em um continente marcado por intrigas políticas e criaturas antigas, um caçador solitário cumpre um destino inevitável.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4'
+      },
+      {
+        id: 'solo-leveling-ascensao',
+        title: 'Solo Leveling: Ascensão',
+        type: 'anime',
+        genre: 'Ação',
+        year: 2026,
+        rating: '9.6',
+        ageRating: '14+',
+        duration: '24 Episódios',
+        featured: true,
+        trendingScore: 97,
+        releaseOrder: 10,
+        synopsis: 'Após sobreviver a uma masmorra mortal, um caçador desperta um sistema único que o faz evoluir a cada batalha.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+      },
+      {
+        id: 'jujutsu-kaisen-incidente',
+        title: 'Jujutsu Kaisen: Domínio',
+        type: 'anime',
+        genre: 'Ação',
+        year: 2025,
+        rating: '9.4',
+        ageRating: '14+',
+        duration: '47 Episódios',
+        featured: false,
+        trendingScore: 94,
+        releaseOrder: 4,
+        synopsis: 'Feiticeiros jujutsu enfrentam maldições de grau especial em confrontos intensos para proteger a humanidade.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4'
+      },
+      {
+        id: 'demon-slayer-castelo',
+        title: 'Demon Slayer: Castelo Infinito',
+        type: 'anime',
+        genre: 'Aventura',
+        year: 2026,
+        rating: '9.5',
+        ageRating: '14+',
+        duration: 'Arco Especial',
+        featured: false,
+        trendingScore: 93,
+        releaseOrder: 13,
+        synopsis: 'O espadachim Tanjiro e os Hashiras avançam por um labirinto em constante transformação para o duelo decisivo.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+      },
+      {
+        id: 'frieren-alem-jornada',
+        title: 'Frieren e a Jornada para o Além',
+        type: 'anime',
+        genre: 'Aventura',
+        year: 2025,
+        rating: '9.5',
+        ageRating: '12+',
+        duration: '28 Episódios',
+        featured: false,
+        trendingScore: 90,
+        releaseOrder: 3,
+        synopsis: 'Uma maga élfica imortal revisita os lugares percorridos com antigos companheiros para compreender o valor do tempo.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'
+      },
+      {
+        id: 'cyberpunk-edgerunners-pulse',
+        title: 'Cyberpunk: Neon Pulse',
+        type: 'anime',
+        genre: 'Ficção Científica',
+        year: 2024,
+        rating: '9.1',
+        ageRating: '16+',
+        duration: '10 Episódios',
+        featured: false,
+        trendingScore: 86,
+        releaseOrder: 1,
+        synopsis: 'Nas ruas iluminadas de uma megalópole tecnológica, uma equipe arrisca tudo em missões de alto impacto.',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
+      }
+    ];
+
+    /**
+     * Gera capas ilustrativas SVG em Data URI com identidade RMAX (preto, azul-marinho e azul elétrico).
+     */
+    function generateIllustrativeCover(item, variant = 'poster') {
+      const isBanner = variant === 'banner';
+      const width = isBanner ? 1280 : 600;
+      const height = isBanner ? 640 : 880;
+      const typeLabel = getTypeLabel(item.type).toUpperCase();
+      const safeTitle = String(item.title || 'RMAX').slice(0, 28);
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          <defs>
+            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#050811" />
+              <stop offset="55%" stop-color="#0b1528" />
+              <stop offset="100%" stop-color="#132340" />
+            </linearGradient>
+            <radialGradient id="glowOrb" cx="75%" cy="25%" r="55%">
+              <stop offset="0%" stop-color="#00a8ff" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#00a8ff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#bgGrad)" />
+          <rect width="100%" height="100%" fill="url(#glowOrb)" />
+          <circle cx="${Math.round(width * 0.82)}" cy="${Math.round(height * 0.22)}" r="${Math.round(Math.min(width, height) * 0.24)}" fill="none" stroke="#00a8ff" stroke-opacity="0.22" stroke-width="2" />
+          <circle cx="${Math.round(width * 0.82)}" cy="${Math.round(height * 0.22)}" r="${Math.round(Math.min(width, height) * 0.16)}" fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.5" />
+          <rect x="${Math.round(width * 0.07)}" y="${Math.round(height * 0.08)}" width="${isBanner ? 150 : 120}" height="32" rx="16" fill="#00a8ff" fill-opacity="0.18" stroke="#00a8ff" stroke-opacity="0.6" />
+          <text x="${Math.round(width * 0.07) + (isBanner ? 75 : 60)}" y="${Math.round(height * 0.08) + 21}" fill="#38bdf8" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="1.5">${escapeXml(typeLabel)}</text>
+          <text x="${Math.round(width * 0.07)}" y="${Math.round(height * 0.72)}" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="${isBanner ? 48 : 34}" font-weight="800">${escapeXml(safeTitle)}</text>
+          <text x="${Math.round(width * 0.07)}" y="${Math.round(height * 0.72) + (isBanner ? 38 : 30)}" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="${isBanner ? 20 : 16}" font-weight="600">${escapeXml(item.genre)} • ${escapeXml(String(item.year))} • ★ ${escapeXml(String(item.rating))}</text>
+        </svg>
+      `.trim();
+
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function escapeXml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    const POPULAR_SEARCH_SUGGESTIONS = [
+      'Duna',
+      'Solo Leveling',
+      'Stranger Things',
+      'The Last of Us',
+      'Demon Slayer',
+      'Ficção Científica',
+      'Ação',
+      'Aventura'
+    ];
+
+    const FAVORITES_STORAGE_KEY = 'rmax_favorites_v1';
+
+    /**
+     * Camada de dados extensível para futuras integrações com API real de catálogo/tendências.
+     * Atualmente retorna os dados locais demonstrativos, mas já expõe o contrato assíncrono.
+     */
+    const CatalogService = {
+      async fetchTrendingCatalog() {
+        return [...RMAX_CATALOG].sort((a, b) => (b.trendingScore || 0) - (a.trendingScore || 0));
+      }
+    };
+
+    // Estado central da aplicação
+    const state = {
+      catalog: [],
+      view: 'home',               // 'home' | 'search'
+      searchQuery: '',            // consulta na tela de pesquisa
+      searchType: 'todos',        // 'todos' | 'filme' | 'serie' | 'anime'
+      activeHeroId: null,         // id exibido no banner principal
+      favorites: []               // lista de ids salvos no localStorage
+    };
+
+    /**
+     * Carrega a lista de favoritos com segurança usando try/catch.
+     */
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        state.favorites = Array.isArray(parsed)
+          ? parsed.filter((id) => state.catalog.some((item) => item.id === id))
+          : [];
+      } catch (error) {
+        console.error('Erro ao carregar favoritos do localStorage:', error);
+        state.favorites = [];
+      }
+    }
+
+    /**
+     * Persiste a lista de favoritos no localStorage.
+     */
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(state.favorites));
+      } catch (error) {
+        console.error('Erro ao salvar favoritos no localStorage:', error);
+      }
+    }
+
+    /**
+     * Exibe uma notificação visual temporária no canto da tela.
+     */
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-3 rounded-2xl bg-rmax-navy border border-rmax-electric/60 text-white text-xs sm:text-sm font-medium shadow-electric fade-in flex items-center gap-2';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-rmax-electric shrink-0"></span><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function getTypeLabel(type) {
+      const map = {
+        filme: 'Filme',
+        serie: 'Série',
+        anime: 'Anime'
+      };
+      return map[type] || 'Título';
+    }
+
+    /**
+     * Alterna um título na lista de favoritos e atualiza as visualizações.
+     */
+    function toggleFavorite(id) {
+      const item = state.catalog.find((t) => t.id === id);
+      if (!item) return;
+
+      const index = state.favorites.indexOf(id);
+      if (index === -1) {
+        state.favorites.push(id);
+        showToast(`"${item.title}" adicionado à Minha Lista.`);
+      } else {
+        state.favorites.splice(index, 1);
+        showToast(`"${item.title}" removido da Minha Lista.`);
+      }
+
+      saveFavorites();
+      renderFavorites();
+      updateHeroFavoriteButton();
+      updateModalFavoriteButton(id);
+      renderHomeSections();
+      if (state.view === 'search') {
+        renderSearchResults();
+      }
+    }
+
+    function updateFavoriteCounters() {
+      const total = state.favorites.length;
+      const sectionCount = document.getElementById('favorites-badge-count');
+      if (sectionCount) {
+        sectionCount.textContent = total === 1 ? '1 título salvo' : `${total} títulos salvos`;
+      }
+    }
+
+    /**
+     * Renderiza a seção "Minha Lista" na tela inicial.
+     */
+    function renderFavorites() {
+      updateFavoriteCounters();
+
+      const grid = document.getElementById('favorites-grid');
+      const emptyBox = document.getElementById('favorites-empty');
+      if (!grid || !emptyBox) return;
+
+      const favoriteItems = state.favorites
+        .map((id) => state.catalog.find((item) => item.id === id))
+        .filter(Boolean);
+
+      if (favoriteItems.length === 0) {
+        grid.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      grid.innerHTML = favoriteItems.map((item) => createTitleCardHtml(item, { compact: false })).join('');
+    }
+
+    /**
+     * Gera o HTML de um cartão de título reutilizável.
+     */
+    function createTitleCardHtml(item, options = { compact: false }) {
+      const isFav = state.favorites.includes(item.id);
+      const widthClass = options.compact ? 'w-44 sm:w-52 lg:w-auto shrink-0' : 'w-full';
+      const posterSrc = item.poster;
+
+      return `
+        <article class="title-card remote-focusable ${widthClass} group relative rounded-2xl bg-rmax-navy/90 border border-rmax-navyLight overflow-hidden flex flex-col justify-between">
+          <div
+            role="button"
+            tabindex="0"
+            onclick="openDetailsModal('${escapeHtml(item.id)}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetailsModal('${escapeHtml(item.id)}');}"
+            class="cursor-pointer focus:outline-none"
+          >
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-rmax-bg">
+              <img
+                src="${escapeHtml(posterSrc)}"
+                alt="Capa de ${escapeHtml(item.title)}"
+                loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-rmax-navy via-transparent to-transparent opacity-90"></div>
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rmax-bg/85 text-rmax-electric border border-rmax-electric/35">
+                  ${escapeHtml(getTypeLabel(item.type))}
+                </span>
+              </div>
+              <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rmax-bg/85 text-amber-300">
+                ★ ${escapeHtml(item.rating)}
+              </div>
+            </div>
+
+            <div class="p-3.5 pb-2 space-y-1">
+              <h3 class="font-bold text-sm sm:text-base text-white truncate group-hover:text-rmax-electric transition">
+                ${escapeHtml(item.title)}
+              </h3>
+              <p class="text-[11px] sm:text-xs text-slate-400 truncate">
+                ${escapeHtml(item.genre)} • ${escapeHtml(String(item.year))}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-3.5 pb-3.5 pt-1 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="openPlayerModal('${escapeHtml(item.id)}')"
+              class="remote-focusable flex-1 py-2 px-2.5 rounded-xl bg-rmax-electric/15 hover:bg-rmax-electric text-rmax-electric hover:text-slate-950 font-semibold text-xs transition cursor-pointer text-center"
+            >
+              ▶ Assistir
+            </button>
+            <button
+              type="button"
+              onclick="toggleFavorite('${escapeHtml(item.id)}')"
+              aria-label="${isFav ? 'Remover ' + escapeHtml(item.title) + ' da lista' : 'Adicionar ' + escapeHtml(item.title) + ' à lista'}"
+              class="remote-focusable py-2 px-3 rounded-xl border ${isFav ? 'bg-rmax-electric/20 border-rmax-electric text-rmax-electric' : 'bg-rmax-bg/70 border-slate-700 text-slate-300 hover:border-rmax-electric/50'} font-bold text-xs transition cursor-pointer"
+            >
+              ${isFav ? '✓' : '+'}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Renderiza o Banner Hero e os seletores rápidos de destaque.
+     */
+    function renderHero() {
+      const featuredList = state.catalog.filter((item) => item.featured);
+      const list = featuredList.length > 0 ? featuredList : state.catalog.slice(0, 3);
+      if (list.length === 0) return;
+
+      if (!state.activeHeroId || !list.some((item) => item.id === state.activeHeroId)) {
+        state.activeHeroId = list[0].id;
+      }
+
+      const activeItem = list.find((item) => item.id === state.activeHeroId) || list[0];
+
+      const heroImg = document.getElementById('hero-image');
+      const typeBadge = document.getElementById('hero-type-badge');
+      const yearRating = document.getElementById('hero-year-rating');
+      const titleEl = document.getElementById('hero-title');
+      const synopsisEl = document.getElementById('hero-synopsis');
+      const playBtn = document.getElementById('hero-play-btn');
+      const detailsBtn = document.getElementById('hero-details-btn');
+      const favBtn = document.getElementById('hero-fav-btn');
+
+      if (heroImg) {
+        heroImg.src = activeItem.banner;
+        heroImg.alt = `Banner de ${activeItem.title}`;
+      }
+      if (typeBadge) typeBadge.textContent = getTypeLabel(activeItem.type).toUpperCase();
+      if (yearRating) yearRating.textContent = `${activeItem.year} • ${activeItem.ageRating} • ★ ${activeItem.rating}`;
+      if (titleEl) titleEl.textContent = activeItem.title;
+      if (synopsisEl) synopsisEl.textContent = activeItem.synopsis;
+
+      if (playBtn) playBtn.onclick = () => openPlayerModal(activeItem.id);
+      if (detailsBtn) detailsBtn.onclick = () => openDetailsModal(activeItem.id);
+      if (favBtn) favBtn.onclick = () => toggleFavorite(activeItem.id);
+
+      updateHeroFavoriteButton();
+
+      const thumbsContainer = document.getElementById('hero-thumbnails');
+      if (thumbsContainer) {
+        thumbsContainer.innerHTML = list.map((item) => {
+          const isSelected = item.id === activeItem.id;
+          return `
+            <button
+              type="button"
+              onclick="selectHero('${escapeHtml(item.id)}')"
+              aria-label="Selecionar destaque ${escapeHtml(item.title)}"
+              class="remote-focusable flex items-center gap-3 p-2 rounded-2xl border text-left transition cursor-pointer min-w-[200px] lg:w-60 ${
+                isSelected
+                  ? 'bg-rmax-navyLight/95 border-rmax-electric shadow-electric'
+                  : 'bg-rmax-bg/75 border-white/10 hover:border-sky-400/40'
+              }"
+            >
+              <img
+                src="${escapeHtml(item.poster)}"
+                alt=""
+                class="w-10 h-14 rounded-lg object-cover shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-rmax-electric">${escapeHtml(getTypeLabel(item.type))}</p>
+                <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.title)}</p>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.genre)}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectHero(id) {
+      state.activeHeroId = id;
+      renderHero();
+    }
+
+    function updateHeroFavoriteButton() {
+      const iconEl = document.getElementById('hero-fav-icon');
+      const textEl = document.getElementById('hero-fav-text');
+      const btnEl = document.getElementById('hero-fav-btn');
+      if (!iconEl || !textEl || !btnEl || !state.activeHeroId) return;
+
+      const isFav = state.favorites.includes(state.activeHeroId);
+      iconEl.textContent = isFav ? '✓' : '+';
+      textEl.textContent = isFav ? 'Na Minha Lista' : 'Minha Lista';
+
+      if (isFav) {
+        btnEl.classList.add('border-rmax-electric', 'text-rmax-electric');
+        btnEl.classList.remove('border-slate-700', 'text-slate-200');
+      } else {
+        btnEl.classList.remove('border-rmax-electric', 'text-rmax-electric');
+        btnEl.classList.add('border-slate-700', 'text-slate-200');
+      }
+    }
+
+    /**
+     * Renderiza todas as seções organizadas da tela inicial:
+     * - Em alta agora
+     * - Filmes populares
+     * - Séries populares
+     * - Animes populares
+     * - Lançamentos
+     */
+    function renderHomeSections() {
+      const trending = [...state.catalog]
+        .sort((a, b) => (b.trendingScore || 0) - (a.trendingScore || 0))
+        .slice(0, 4);
+
+      const popularMovies = state.catalog
+        .filter((item) => item.type === 'filme')
+        .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
+        .slice(0, 4);
+
+      const popularSeries = state.catalog
+        .filter((item) => item.type === 'serie')
+        .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
+        .slice(0, 4);
+
+      const popularAnimes = state.catalog
+        .filter((item) => item.type === 'anime')
+        .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
+        .slice(0, 4);
+
+      const releases = [...state.catalog]
+        .sort((a, b) => (b.releaseOrder || 0) - (a.releaseOrder || 0) || b.year - a.year)
+        .slice(0, 4);
+
+      renderSectionGrid('grid-em-alta', trending);
+      renderSectionGrid('grid-filmes-populares', popularMovies);
+      renderSectionGrid('grid-series-populares', popularSeries);
+      renderSectionGrid('grid-animes-populares', popularAnimes);
+      renderSectionGrid('grid-lancamentos', releases);
+    }
+
+    function renderSectionGrid(containerId, items) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = items.map((item) => createTitleCardHtml(item, { compact: true })).join('');
+    }
+
+    /**
+     * Abre a tela dedicada de pesquisa, opcionalmente preenchendo termo ou filtro de tipo.
+     */
+    function openSearchView(initialQuery = '', initialType = 'todos') {
+      state.view = 'search';
+      state.searchQuery = initialQuery;
+      state.searchType = initialType;
+
+      document.getElementById('home-header')?.classList.add('hidden');
+      document.getElementById('home-view')?.classList.add('hidden');
+      document.getElementById('search-view')?.classList.remove('hidden');
+
+      const input = document.getElementById('dedicated-search-input');
+      const clearBtn = document.getElementById('dedicated-clear-btn');
+      if (input) {
+        input.value = initialQuery;
+        setTimeout(() => input.focus(), 40);
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', initialQuery.trim().length === 0);
+      }
+
+      updateSearchTypeFilterButtons();
+      renderPopularSuggestions();
+      renderSearchResults();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Fecha a tela de pesquisa e retorna para a tela inicial.
+     */
+    function closeSearchView() {
+      state.view = 'home';
+      document.getElementById('search-view')?.classList.add('hidden');
+      document.getElementById('home-header')?.classList.remove('hidden');
+      document.getElementById('home-view')?.classList.remove('hidden');
+      document.getElementById('open-search-btn')?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToHomeAndReset(event) {
+      if (event) event.preventDefault();
+      closeSearchView();
+    }
+
+    function handleDedicatedSearchInput(value) {
+      state.searchQuery = value.trim();
+      const clearBtn = document.getElementById('dedicated-clear-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+      }
+      renderSearchResults();
+    }
+
+    function clearDedicatedSearch() {
+      const input = document.getElementById('dedicated-search-input');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      handleDedicatedSearchInput('');
+    }
+
+    function setSearchTypeFilter(type) {
+      state.searchType = type;
+      updateSearchTypeFilterButtons();
+      renderSearchResults();
+    }
+
+    function updateSearchTypeFilterButtons() {
+      const buttons = document.querySelectorAll('.search-type-btn');
+      buttons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-search-type') === state.searchType;
+        if (isActive) {
+          btn.classList.add('bg-rmax-electric', 'text-slate-950', 'border-rmax-electric', 'font-bold', 'shadow-electric');
+          btn.classList.remove('bg-rmax-navy', 'text-slate-300', 'border-rmax-navyLight', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-rmax-electric', 'text-slate-950', 'border-rmax-electric', 'font-bold', 'shadow-electric');
+          btn.classList.add('bg-rmax-navy', 'text-slate-300', 'border-rmax-navyLight', 'font-semibold');
+        }
+      });
+    }
+
+    /**
+     * Renderiza as sugestões de pesquisas populares clicáveis.
+     */
+    function renderPopularSuggestions() {
+      const container = document.getElementById('popular-search-suggestions');
+      if (!container) return;
+
+      container.innerHTML = POPULAR_SEARCH_SUGGESTIONS.map((term) => {
+        const isCurrent = state.searchQuery.toLowerCase() === term.toLowerCase();
+        return `
+          <button
+            type="button"
+            onclick="applySuggestionTerm('${escapeHtml(term)}')"
+            class="remote-focusable px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+              isCurrent
+                ? 'bg-rmax-electric/20 text-rmax-electric border-rmax-electric'
+                : 'bg-rmax-navy/90 text-slate-200 border-rmax-navyLight hover:border-rmax-electric/60 hover:text-white'
+            }"
+          >
+            ${escapeHtml(term)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applySuggestionTerm(term) {
+      const input = document.getElementById('dedicated-search-input');
+      if (input) input.value = term;
+      handleDedicatedSearchInput(term);
+      renderPopularSuggestions();
+    }
+
+    /**
+     * Filtra e renderiza os resultados da pesquisa com capas e nomes.
+     */
+    function renderSearchResults() {
+      const grid = document.getElementById('search-results-grid');
+      const emptyState = document.getElementById('search-empty-state');
+      const heading = document.getElementById('search-results-heading');
+      const countEl = document.getElementById('search-results-count');
+      if (!grid || !emptyState || !heading || !countEl) return;
+
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.catalog.filter((item) => {
+        const matchesType = state.searchType === 'todos' || item.type === state.searchType;
+        const matchesQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.genre.toLowerCase().includes(q) ||
+          item.synopsis.toLowerCase().includes(q) ||
+          getTypeLabel(item.type).toLowerCase().includes(q);
+        return matchesType && matchesQuery;
+      });
+
+      if (q) {
+        heading.textContent = `Resultados para "${state.searchQuery}"`;
+      } else if (state.searchType !== 'todos') {
+        heading.textContent = `${getTypeLabel(state.searchType)}s disponíveis`;
+      } else {
+        heading.textContent = 'Catálogo completo';
+      }
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'título' : 'títulos'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map((item) => createTitleCardHtml(item, { compact: false })).join('');
+    }
+
+    /**
+     * Abre o modal de detalhes de um título.
+     */
+    function openDetailsModal(id) {
+      const item = state.catalog.find((t) => t.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById('details-modal');
+      if (!modal) return;
+
+      document.getElementById('modal-banner').src = item.banner;
+      document.getElementById('modal-banner').alt = `Banner de ${item.title}`;
+      document.getElementById('modal-type').textContent = getTypeLabel(item.type);
+      document.getElementById('modal-genre').textContent = item.genre;
+      document.getElementById('modal-meta').textContent = `${item.year} • ★ ${item.rating}`;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-synopsis').textContent = item.synopsis;
+      document.getElementById('modal-duration').textContent = item.duration;
+      document.getElementById('modal-rating-badge').textContent = item.ageRating;
+
+      document.getElementById('modal-play-btn').onclick = () => {
+        closeDetailsModal();
+        openPlayerModal(item.id);
+      };
+
+      const favBtn = document.getElementById('modal-fav-btn');
+      favBtn.onclick = () => toggleFavorite(item.id);
+      updateModalFavoriteButton(item.id);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('close-details-btn')?.focus();
+    }
+
+    function updateModalFavoriteButton(id) {
+      const label = document.getElementById('modal-fav-label');
+      if (!label) return;
+      const isFav = state.favorites.includes(id);
+      label.textContent = isFav ? '✓ Remover da Minha Lista' : '+ Adicionar à Minha Lista';
+    }
+
+    function closeDetailsModal() {
+      const modal = document.getElementById('details-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Abre o modal de reprodução de vídeo demonstrativo autorizado.
+     */
+    function openPlayerModal(id) {
+      const item = state.catalog.find((t) => t.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById('player-modal');
+      const video = document.getElementById('rmax-video-element');
+      const titleEl = document.getElementById('player-title');
+      const captionEl = document.getElementById('player-caption');
+
+      if (!modal || !video) return;
+
+      if (titleEl) titleEl.textContent = `${item.title} (${getTypeLabel(item.type)})`;
+      if (captionEl) {
+        captionEl.textContent = `Reproduzindo amostra demonstrativa aberta/licenciada para o título "${item.title}".`;
+      }
+
+      try {
+        video.src = item.videoUrl;
+        video.load();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('close-player-btn')?.focus();
+
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      } catch (error) {
+        console.error('Erro ao inicializar reprodução de vídeo:', error);
+        showToast('Não foi possível iniciar o vídeo demonstrativo no momento.');
+      }
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById('player-modal');
+      const video = document.getElementById('rmax-video-element');
+
+      if (video) {
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch (error) {
+          console.error('Erro ao encerrar o vídeo:', error);
+        }
+      }
+
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const playerModal = document.getElementById('player-modal');
+        const detailsModal = document.getElementById('details-modal');
+
+        if (playerModal && !playerModal.classList.contains('hidden')) {
+          closePlayerModal();
+        } else if (detailsModal && !detailsModal.classList.contains('hidden')) {
+          closeDetailsModal();
+        } else if (state.view === 'search') {
+          closeSearchView();
+        }
+      }
+    });
+
+    document.getElementById('details-modal')?.addEventListener('click', (event) => {
+      if (event.target.id === 'details-modal') {
+        closeDetailsModal();
+      }
+    });
+
+    document.getElementById('player-modal')?.addEventListener('click', (event) => {
+      if (event.target.id === 'player-modal') {
+        closePlayerModal();
+      }
+    });
+
+    /**
+     * Inicialização da aplicação RMAX preservando favoritos salvos no localStorage.
+     */
+    async function initRmax() {
+      const items = await CatalogService.fetchTrendingCatalog();
+      state.catalog = items.map((item) => ({
+        ...item,
+        poster: generateIllustrativeCover(item, 'poster'),
+        banner: generateIllustrativeCover(item, 'banner')
+      }));
+
+      loadFavorites();
+      renderHero();
+      renderFavorites();
+      renderHomeSections();
+      renderPopularSuggestions();
+    }
+
+    window.addEventListener('DOMContentLoaded', initRmax);
+  </script>
+</body>
+</html>
